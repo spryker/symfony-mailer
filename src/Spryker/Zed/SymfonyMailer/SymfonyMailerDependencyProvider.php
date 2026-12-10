@@ -7,7 +7,6 @@
 
 namespace Spryker\Zed\SymfonyMailer;
 
-use Spryker\Shared\Kernel\ContainerInterface;
 use Spryker\Zed\Glossary\Communication\Plugin\TwigTranslatorPlugin;
 use Spryker\Zed\Kernel\AbstractBundleDependencyProvider;
 use Spryker\Zed\Kernel\Container;
@@ -47,11 +46,13 @@ class SymfonyMailerDependencyProvider extends AbstractBundleDependencyProvider
 
     protected function addRenderer(Container $container): Container
     {
-        $container->set(static::RENDERER, function (ContainerInterface $container) {
+        $container->set(static::RENDERER, function (Container $container) {
             $twig = $container->getApplicationService(static::RENDERER);
 
             if (!$twig->hasExtension(TwigTranslatorPlugin::class)) {
+                // The extension takes over the `trans` filter of the shared application environment, so it must translate even when no mail is rendered.
                 $translator = new TwigTranslatorPlugin();
+                $translator->setLocaleTransfer($container->get(static::FACADE_LOCALE)->getCurrentLocale());
                 $twig->addExtension($translator);
             }
 

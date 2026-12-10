@@ -69,7 +69,9 @@ class SymfonyMailerToSymfonyMailerAdapter implements SymfonyMailerToMailerInterf
 
     public function send(MailTransfer $mailTransfer): void
     {
-        $this->renderer->render($mailTransfer);
+        if (!$this->isRendered($mailTransfer)) {
+            $this->renderer->render($mailTransfer);
+        }
 
         $this
             ->addSubject($mailTransfer)
@@ -81,6 +83,17 @@ class SymfonyMailerToSymfonyMailerAdapter implements SymfonyMailerToMailerInterf
             ->addAttachments($mailTransfer);
 
         $this->mailer->send($this->email);
+    }
+
+    protected function isRendered(MailTransfer $mailTransfer): bool
+    {
+        foreach ($mailTransfer->getTemplates() as $mailTemplateTransfer) {
+            if ($mailTemplateTransfer->getContent() === null) {
+                return false;
+            }
+        }
+
+        return $mailTransfer->getTemplates()->count() > 0;
     }
 
     protected function createEsmtpTransport(): EsmtpTransport

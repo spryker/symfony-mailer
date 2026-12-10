@@ -387,16 +387,39 @@ class SymfonyMailerToSymfonyMailerAdapterTest extends Unit
         return $mailTransfer;
     }
 
-    /**
-     * @param \PHPUnit\Framework\MockObject\MockObject|\Spryker\Zed\SymfonyMailer\Business\Translator\TranslatorInterface|null $translatorMock
-     *
-     * @return \Spryker\Zed\SymfonyMailer\Dependency\External\SymfonyMailerToMailerInterface
-     */
+    public function testSendDoesNotRenderAMailWhoseTemplatesAllHaveContent(): void
+    {
+        //Arrange
+        $rendererMock = $this->getRendererMock();
+        $symfonyMailerToSymfonyMailerAdapterMock = $this->getSymfonyMailerToSymfonyMailerAdapterMock(null, $rendererMock);
+
+        //Assert
+        $rendererMock->expects($this->never())->method('render');
+
+        //Act
+        $symfonyMailerToSymfonyMailerAdapterMock->send($this->haveMailTransfer());
+    }
+
+    public function testSendRendersAMailWithATemplateWithoutContent(): void
+    {
+        //Arrange
+        $rendererMock = $this->getRendererMock();
+        $symfonyMailerToSymfonyMailerAdapterMock = $this->getSymfonyMailerToSymfonyMailerAdapterMock(null, $rendererMock);
+        $mailTransfer = $this->haveMailTransfer()->addTemplate((new MailTemplateTransfer())->setIsHtml(false));
+
+        //Assert
+        $rendererMock->expects($this->once())->method('render');
+
+        //Act
+        $symfonyMailerToSymfonyMailerAdapterMock->send($mailTransfer);
+    }
+
     protected function getSymfonyMailerToSymfonyMailerAdapterMock(
-        ?TranslatorInterface $translatorMock = null
+        ?TranslatorInterface $translatorMock = null,
+        ?RendererInterface $rendererMock = null
     ): SymfonyMailerToMailerInterface {
         return new SymfonyMailerToSymfonyMailerAdapter(
-            $this->getRendererMock(),
+            $rendererMock ?? $this->getRendererMock(),
             $translatorMock ?? $this->getTranslatorMock(),
             $this->getConfig(),
         );

@@ -14,6 +14,8 @@ interface SymfonyMailerFacadeInterface
     /**
      * Specification:
      * - Sends the mail.
+     * - Renders the mail templates in the mail layout, unless every `MailTransfer.templates.content` is already set.
+     * - A mail whose templates all have `content` is sent with that content as it is.
      * - Requires `RecipientTransfer.email` transfer property to be set.
      * - Requires `MailTransfer.subject` transfer property to be set.
      * - Requires `MailTransfer.sender` transfer property to be set.
